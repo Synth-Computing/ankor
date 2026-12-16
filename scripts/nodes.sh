@@ -35,7 +35,7 @@ image_version() {
     agent) version="$(sed -n 's/^version = "\(.*\)"$/\1/p' packages/agent/crates/agent/Cargo.toml)" ;;
     cs2) version="$(sed -n 's:.*<AnkorVersion>\(.*\)</AnkorVersion>.*:\1:p' packages/plugin/Directory.Build.props)" ;;
   esac
-  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "no X.Y.Z version for the $1 image"
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || die "no X.Y.Z (or X.Y.Z-suffix) version for the $1 image"
   printf '%s' "$version"
 }
 
@@ -43,8 +43,10 @@ image_version() {
 version_tags() {
   local name="$1" source="$2" version
   version="$(image_version "$name")"
-  local tag
-  for tag in "$version" "${version%.*}" "${version%%.*}" latest; do
+  local tag tags=("$version" "${version%.*}" "${version%%.*}" latest)
+  # A suffixed build (the Playmaker fork's) keeps only its full version: X.Y, X and latest stay the official release's.
+  if [[ "$version" == *-* ]]; then tags=("$version"); fi
+  for tag in "${tags[@]}"; do
     printf 'docker tag %q %q && ' "$source" "$(image_ref "$name" "$tag")"
   done
 }

@@ -36,20 +36,30 @@ tournament, run a match on a node with these images and watch for:
 ## Build and install
 
 The images are linux/amd64 and are copied to nodes over SSH, with no registry
-([Development](DEVELOPMENT.md#development-nodes)). On an ARM workstation build on an x86_64 node:
+([Development](DEVELOPMENT.md#development-nodes)). Their versions carry the `-playmaker.1` suffix,
+so they get one tag each and never take the official `0.10`, `0` or `latest` tags:
+
+- `ghcr.io/ankorcs/ankor-agent:0.10.0-playmaker.1`
+- `ghcr.io/ankorcs/ankor-cs2:0.10.6-playmaker.1`
+
+On an ARM workstation build on an x86_64 node, from a clean, committed tree:
 
 ```sh
-DOCKER_HOST=ssh://root@<node> scripts/nodes.sh --image-prefix ghcr.io/ankorcs deploy root@<node>
-# on the node:
+DOCKER_HOST=ssh://root@<node> scripts/nodes.sh deploy root@<node>
+```
+
+Then point the node at them. Playmaker writes the `agent.yml` of a new node from `ANKOR_AGENT_IMAGE`
+and `ANKOR_CS2_IMAGE` (set them to the two names above, and Playmaker adds
+`official_images_only: false`). For a node that already runs, edit its `agent.yml` the same way
+(`agent_image`, `cs2_image`, `official_images_only: false`) and move it to the loaded images on the
+node:
+
+```sh
 node-setup.sh --update --no-pull
 ```
 
-The default prefix keeps the official names, so a loaded build replaces the release tags on that
-node. Turn `auto_update` off in `agent.yml` for such a node, or it can move back to an official
-release. To use other names, pass `--image-prefix` and set `official_images_only: false`.
-
-In Playmaker, set `ANKOR_AGENT_IMAGE` and `ANKOR_CS2_IMAGE` to those names when they are not the
-official ones. Playmaker then writes `official_images_only: false` in each node's `agent.yml`.
+Turn `auto_update` off for such a node. The node's Update buttons in Playmaker pull from a
+registry, so they fail for images that only exist on the node.
 
 ## Keeping up with Ankor
 
