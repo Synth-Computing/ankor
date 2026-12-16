@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.2
+
+- A `match` can play a workshop map: `ServerLaunchConfig` no longer refuses a `workshop_id` beside
+  a `match`. The server boots on the stock `map_name` (`de_dust2` when null) and the plugin hosts
+  the workshop map when Steam activates, as for a launch without a match. The plugin gives the
+  match only the load of the workshop map, not the boot map's. (Playmaker fork.)
+
 ## 0.10.1
 
 - `SteamWebApiKey` accepts an empty string itself, so `steam_web_api_key` is one type and

@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "ankor-agent"
-version = "0.10.0"
+version = "0.10.0-playmaker.1"
 dependencies = [
  "ankor-agent",
  "ankor-fake-plugin",

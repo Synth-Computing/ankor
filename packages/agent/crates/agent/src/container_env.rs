@@ -284,6 +284,17 @@ mod tests {
     }
 
     #[test]
+    fn boots_a_match_on_a_workshop_map_the_way_a_server_without_one_does() {
+        let launch = launch_config(&json!({ "map_name": null, "workshop_id": "3070987642", "steam_web_api_key": "ABCDEF0123456789ABCDEF0123456789" }));
+        let env = env(&launch);
+
+        assert!(launch.r#match.is_some());
+        assert_eq!(env[cs2_env::START_MAP], "de_dust2");
+        assert_eq!(env[cs2_env::WORKSHOP_MAP], "3070987642");
+        assert_eq!(env[cs2_env::AUTH_KEY], "ABCDEF0123456789ABCDEF0123456789");
+    }
+
+    #[test]
     fn leaves_the_workshop_variable_out_for_a_stock_map() {
         let env = env(&server_launch_config(&json!({ "map_name": "de_mirage", "workshop_id": null })));
 

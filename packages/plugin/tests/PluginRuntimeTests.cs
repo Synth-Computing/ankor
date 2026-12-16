@@ -38,12 +38,12 @@ public class PluginRuntimeTests
         public void Dispose() => steps.Add("match disposed");
     }
 
-    private static (PluginRuntime Runtime, FakeGameHost Host, List<string> Steps) Start(bool withMatch)
+    private static (PluginRuntime Runtime, FakeGameHost Host, List<string> Steps) Start(bool withMatch, string? workshopId = null)
     {
         var host = new FakeGameHost();
         var steps = new List<string>();
         var runtime = new PluginRuntime(host, AllocationId, new Log(steps));
-        runtime.StartReadiness(null, "de_dust2");
+        runtime.StartReadiness(workshopId, "de_dust2");
         if (withMatch) runtime.Match = new Match(new MatchState(host, Fixture.Config(), new FakeAgentChannel(), Fixture.Messages, () => { }), steps);
         return (runtime, host, steps);
     }
@@ -85,6 +85,36 @@ public class PluginRuntimeTests
 
         Assert.Equal("match map de_dust2", steps.First());
         Assert.DoesNotContain(host.CommandNames, command => command == CfgNames.Exec(CfgNames.Launch));
+    }
+
+    [Fact]
+    public void ALoadedMatchOnAWorkshopMapHearsOnlyOfTheWorkshopMapsLoad()
+    {
+        var (runtime, host, steps) = Start(withMatch: true, workshopId: "3744399267");
+
+        // The server boots on a stock map: the match is not told, and the launch cfg is not run for it either.
+        runtime.OnMapLoad("de_dust2");
+        host.Advance(2);
+        Assert.DoesNotContain(steps, step => step.StartsWith("match map"));
+        Assert.DoesNotContain(host.CommandNames, command => command == CfgNames.Exec(CfgNames.Launch));
+
+        // Steam activates, the plugin hosts the workshop map, and the map that loads then is the match's.
+        runtime.OnSteamApiActivated();
+        Assert.Contains("host_workshop_map 3744399267", host.CommandNames);
+        runtime.OnMapLoad("workshop/3744399267/aim_redline");
+        Assert.Contains("match map workshop/3744399267/aim_redline", steps);
+        Assert.Single(steps, step => step.StartsWith("match map"));
+    }
+
+    [Fact]
+    public void ALoadedMatchOnAStockMapHearsOfEveryMapLoad()
+    {
+        var (runtime, _, steps) = Start(withMatch: true);
+
+        runtime.OnMapLoad("de_dust2");
+        runtime.OnMapLoad("de_mirage");
+
+        Assert.Equal(["match map de_dust2", "match map de_mirage"], steps.Where(step => step.StartsWith("match map")).ToArray());
     }
 
     [Fact]

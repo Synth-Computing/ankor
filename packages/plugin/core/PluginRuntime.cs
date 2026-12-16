@@ -127,7 +127,9 @@ public sealed class PluginRuntime : AgentLink.IServer
     /// <summary>A map loaded. The adapter drops its pending commands first.</summary>
     public void OnMapLoad(string mapName)
     {
-        Match?.OnMapLoad(mapName);
+        // A match on a workshop map belongs to that map: the stock map the server boots on first is no part of it,
+        // so the match hears of the workshop map's load only (no map start or warmup on the boot map).
+        if (!_workshopMap.Booting) Match?.OnMapLoad(mapName);
         _readiness.OnMapLoad(mapName);
         // After the cfgs the map load queued, so one that sets sv_tags keeps its tags beside ours.
         _host.AfterCommands(TagServer);

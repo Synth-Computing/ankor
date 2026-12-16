@@ -21,6 +21,12 @@ public sealed class WorkshopMapLoader(IGameHost host, string? workshopId)
     /// <summary>The map change ran; the next map to load is the workshop map.</summary>
     public bool Switched { get; private set; }
 
+    /// <summary>
+    /// A workshop launch is still on its stock boot map: the map the match was launched for has not loaded
+    /// yet, so the match must not see this load as its own.
+    /// </summary>
+    public bool Booting => WorkshopId is not null && !Switched;
+
     /// <summary>Returns whether this call queued the map change.</summary>
     public bool OnSteamApiActivated()
     {

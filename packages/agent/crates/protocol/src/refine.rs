@@ -303,10 +303,6 @@ pub fn server_launch_config(value: &Value, ctx: &mut RefineCtx) {
         return;
     };
 
-    if !is_null(value, "workshop_id") {
-        ctx.add_issue(path(&[key("workshop_id")]), "a match plays a stock map");
-    }
-
     let roster = game.get("roster").unwrap_or(&Value::Null);
     let players = |team: &str| count(items(roster.get(team).unwrap_or(&Value::Null), "players"));
 

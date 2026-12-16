@@ -24,6 +24,20 @@ public class WorkshopMapTests
     }
 
     [Fact]
+    public void ALaunchIsBootingUntilItSwitchesToItsWorkshopMap()
+    {
+        var host = new FakeGameHost();
+        var loader = new WorkshopMapLoader(host, AimRedline);
+        Assert.True(loader.Booting);
+
+        loader.OnSteamApiActivated();
+        Assert.False(loader.Booting);
+
+        Assert.False(new WorkshopMapLoader(host, null).Booting);
+        Assert.False(new WorkshopMapLoader(host, "").Booting);
+    }
+
+    [Fact]
     public void SteamActivationHostsTheWorkshopMapExactlyOnce()
     {
         var host = new FakeGameHost();

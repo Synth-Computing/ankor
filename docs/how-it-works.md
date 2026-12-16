@@ -142,9 +142,10 @@ does:
 | No match                    | Runs no match. The map, the cfgs, the console settings and the node's plugins set the game.                                                                                 | Not reported.                   | Not collected.              |
 
 A match can continue on a new server from the backup of a live round.
-[Launch a game](protocol/index.md#6-launch-a-game) explains how. A match must play a stock map,
-which every CS2 installation includes, in the `casual`, `competitive` or `wingman` game mode. A
-launch without a match can play a map from the Steam Workshop, in any
+[Launch a game](protocol/index.md#6-launch-a-game) explains how. A match plays in the `casual`,
+`competitive` or `wingman` game mode, on a stock map, which every CS2 installation includes, or on
+a map from the Steam Workshop (Playmaker fork), which needs the `steam_web_api_key` and boots on a
+stock map first. A launch without a match can play a workshop map in any
 [game mode](/reference/types/#schema-GameMode).
 
 ## Series

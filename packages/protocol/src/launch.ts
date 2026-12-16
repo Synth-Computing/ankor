@@ -230,7 +230,6 @@ const MATCH_GAME_MODES: readonly GameMode[] = ['casual', 'competitive', 'wingman
  *
  * Rejected when both `workshop_id` and `map_name` are null. With a `match`, it is also rejected:
  *
- * - when `workshop_id` is set, because a match plays a stock map.
  * - when the roster's players and spectators together outnumber `max_players`.
  * - when `game_mode` is not `casual`, `competitive` or `wingman`.
  * - when `ready_mode` is `external` and `ready_timeout_seconds` is set.
@@ -258,7 +257,7 @@ export const ServerLaunchConfig = z.object({
    * together, must fit.
    */
   max_players: MaxPlayers,
-  /** A workshop map to play. Null for a stock map. A match plays a stock map. */
+  /** A workshop map to play. Null for a stock map. A match can play it too. */
   workshop_id: WorkshopId.nullable().default(null),
   /**
    * The stock map to play, required without `workshop_id`. With a `workshop_id`, the server boots
@@ -314,10 +313,6 @@ export const ServerLaunchConfig = z.object({
 
   if (launch.match === null) {
     return;
-  }
-
-  if (launch.workshop_id !== null) {
-    ctx.addIssue({ code: 'custom', message: 'a match plays a stock map', path: ['workshop_id'] });
   }
 
   const { team1, team2, spectators } = launch.match.roster;
